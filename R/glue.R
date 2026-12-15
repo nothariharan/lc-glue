@@ -258,6 +258,16 @@ glue <- function(
 #'
 #' glue_collapse(1:4, ", ", last = " and ")
 #' @export
+collapse_truncate <- function(x, width) {
+  if (width < Inf) {
+    x_width <- nchar(x, "width")
+    if (x_width >= width) {
+      x <- paste0(substr(x, 1, width - 3), "...")
+    }
+  }
+  x
+}
+
 glue_collapse <- function(x, sep = "", width = Inf, last = "") {
   if (length(x) == 0) {
     return(as_glue(""))
@@ -271,14 +281,7 @@ glue_collapse <- function(x, sep = "", width = Inf, last = "") {
     return(glue_collapse(paste0(res, last, x[length(x)]), width = width))
   }
   x <- paste0(x, collapse = sep)
-  if (width < Inf) {
-    x_width <- nchar(x, "width")
-    too_wide <- x_width > width
-    if (too_wide) {
-      x <- paste0(substr(x, 1, width - 3), "...")
-    }
-  }
-  as_glue(x)
+  as_glue(collapse_truncate(x, width))
 }
 
 #' Trim a character vector
